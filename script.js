@@ -1,0 +1,686 @@
+/**
+ * ROADINTEL AI v8.4 - SMART DISASTER EVACUATION ROUTE PLANNER
+ * Institution: SIMATS ENGINEERING (Saveetha Institute of Medical and Technical Sciences)
+ * Subject: CSA0624 – Design and Analysis of Algorithms
+ * 
+ * script.js - Master Controller supporting Analytics, Live Radar, AI Studio, Home, and Hazard Reporting
+ */
+
+document.addEventListener("DOMContentLoaded", () => {
+    if (typeof SIMULATION_DATA === "undefined") {
+        console.error("Critical error: SIMULATION_DATA not loaded.");
+        return;
+    }
+
+    /**
+     * APPLICATION STATE
+     */
+    const state = {
+        graph: null,
+        mapManager: null,
+        currentView: "view-analytics", // Default to Analytics matching user screenshot
+        currentDisaster: "flood",
+        startNodeId: "N1",
+        selectedShelterId: "S1",
+        blockedRoads: new Set(["E6", "E7"]),
+        activeHighlightRoute: "safest",
+        currentCity: "thandalam",
+        currentAiSample: "severe-crack",
+        latestRoutes: {
+            safest: null,
+            optimized: null,
+            shortest: null
+        }
+    };
+
+    /**
+     * INITIALIZATION
+     */
+    function init() {
+        // 1. Build Graph
+        state.graph = new RoadNetworkGraph();
+        SIMULATION_DATA.nodes.forEach(node => state.graph.addNode(node));
+        SIMULATION_DATA.edges.forEach(edge => state.graph.addEdge(edge));
+
+        // 2. Initialize Standalone Offline Map Manager for Live Radar
+        state.mapManager = new EvacuationMapManager("map-container", {
+            onMapClick: handleMapClick,
+            onShelterClick: handleShelterClick
+        });
+
+        // 3. Setup Navigation & View Switching
+        setupNavigation();
+
+        // 4. Setup Live Radar View Controls
+        setupRadarControls();
+
+        // 5. Setup AI Studio View Controls
+        setupAiStudio();
+
+        // 6. Setup Analytics View Controls
+        setupAnalyticsView();
+
+        // 7. Setup Report Hazard Form
+        setupHazardReportForm();
+
+        // 8. Setup Home Hero Actions
+        setupHomeActions();
+
+        // 9. Load default disaster conditions
+        applyScenario("flood", false);
+
+        // 10. Initial Route Calculation
+        calculateAndRenderRoutes();
+    }
+
+    /**
+     * 1. TOP NAVBAR VIEW SWITCHER
+     */
+    function setupNavigation() {
+        const navBtns = document.querySelectorAll(".nav-btn");
+        const panes = document.querySelectorAll(".view-pane");
+
+        navBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const targetViewId = btn.getAttribute("data-view");
+                switchView(targetViewId);
+            });
+        });
+
+        // Demo Role button dropdown simulation
+        const demoRoleBtn = document.getElementById("btn-demo-role");
+        const roleText = document.getElementById("active-role-text");
+        const roles = ["Citizen Role", "Authority Role", "First Responder", "Demo Role"];
+        let roleIdx = 0;
+
+        if (demoRoleBtn) {
+            demoRoleBtn.addEventListener("click", () => {
+                roleIdx = (roleIdx + 1) % roles.length;
+                roleText.textContent = roles[roleIdx];
+            });
+        }
+    }
+
+    function switchView(targetViewId) {
+        state.currentView = targetViewId;
+
+        document.querySelectorAll(".nav-btn").forEach(b => {
+            b.classList.toggle("active", b.getAttribute("data-view") === targetViewId);
+        });
+
+        document.querySelectorAll(".view-pane").forEach(p => {
+            p.classList.toggle("active", p.id === targetViewId);
+        });
+
+        // Redraw canvas if switching to Radar or Studio
+        if (targetViewId === "view-radar" && state.mapManager) {
+            state.mapManager.draw();
+        } else if (targetViewId === "view-studio") {
+            renderAiVisionCanvas(state.currentAiSample);
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * 2. ANALYTICS VIEW LOGIC (MATCHING UPLOADED USER SCREENSHOT)
+     */
+    function setupAnalyticsView() {
+        // Export Analytics Report Button
+        const exportBtn = document.getElementById("btn-export-report");
+        if (exportBtn) {
+            exportBtn.addEventListener("click", () => {
+                const csvData = [
+                    ["Metric", "Value", "Status"],
+                    ["Total Hazards Logged", "14", "+18.2% vs last month"],
+                    ["Resolution Rate", "85%", "12 hazards secured"],
+                    ["High Severity Alerts", "3", "Auto-dispatched via SMTP"],
+                    ["Active Authorities", "2", "Avg Turnaround 36.4h"],
+                    ["Active Disaster", state.currentDisaster.toUpperCase(), "Active"],
+                    ["Recommended Route Distance", state.latestRoutes.safest ? `${state.latestRoutes.safest.totalDistanceKm} km` : "N/A", "Optimal"],
+                    ["Generated By", "RoadIntel AI v8.4 (SIMATS Engineering)", "Verified"]
+                ].map(e => e.join(",")).join("\n");
+
+                const blob = new Blob([csvData], { type: "text/csv" });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.setAttribute("href", url);
+                a.setAttribute("download", "RoadIntel_Analytics_Report.csv");
+                a.click();
+            });
+        }
+
+        // Jump to radar button
+        const jumpBtn = document.getElementById("btn-jump-radar");
+        if (jumpBtn) {
+            jumpBtn.addEventListener("click", () => {
+                switchView("view-radar");
+            });
+        }
+
+        // Refresh telemetry
+        const refreshBtn = document.getElementById("btn-refresh-telemetry");
+        if (refreshBtn) {
+            refreshBtn.addEventListener("click", () => {
+                const totalEl = document.getElementById("kpi-total-hazards");
+                if (totalEl) totalEl.textContent = parseInt(totalEl.textContent) + 1;
+            });
+        }
+    }
+
+    /**
+     * 3. LIVE RADAR CONTROLS (MATCHING PPT SLIDE 8)
+     */
+    function setupRadarControls() {
+        // City Pills Selector
+        const cityBtns = document.querySelectorAll(".city-btn");
+        const areaLabel = document.getElementById("current-area-label");
+
+        const cityLabels = {
+            "thandalam": "Thandalam (SIMATS Sector)",
+            "chennai": "Chennai Marina & Adyar Basin",
+            "bangalore": "Bangalore Central Grid",
+            "mumbai": "Mumbai Coastal Highway",
+            "delhi": "New Delhi Ring Corridor",
+            "sf": "San Francisco Bay Sector",
+            "london": "London Thames Basin"
+        };
+
+        cityBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                cityBtns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+
+                const cityKey = btn.getAttribute("data-city");
+                state.currentCity = cityKey;
+                if (areaLabel) areaLabel.textContent = cityLabels[cityKey] || "Thandalam Sector";
+
+                // Recalculate routes
+                calculateAndRenderRoutes();
+            });
+        });
+
+        // City Reset button
+        const cityResetBtn = document.getElementById("btn-city-reset");
+        if (cityResetBtn) {
+            cityResetBtn.addEventListener("click", () => {
+                document.querySelector('.city-btn[data-city="thandalam"]').click();
+                if (state.mapManager) state.mapManager.resetView();
+            });
+        }
+
+        // Locate Me button
+        const locateBtn = document.getElementById("btn-locate-me");
+        if (locateBtn) {
+            locateBtn.addEventListener("click", () => {
+                state.startNodeId = "N1";
+                document.getElementById("select-start-node").value = "N1";
+                updateStartMarker();
+                calculateAndRenderRoutes();
+            });
+        }
+
+        // Disaster Scenarios in Radar Sidebar
+        const scenarioBtns = document.querySelectorAll(".btn-scenario");
+        scenarioBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                scenarioBtns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+
+                const disasterKey = btn.getAttribute("data-disaster");
+                applyScenario(disasterKey, true);
+            });
+        });
+
+        // Dropdowns for Start & Shelter
+        setupDropdowns();
+
+        // Calculate & Simulation Buttons
+        document.getElementById("btn-calculate-route").addEventListener("click", () => {
+            calculateAndRenderRoutes();
+        });
+
+        document.getElementById("btn-auto-shelter").addEventListener("click", autoSelectBestShelter);
+
+        document.getElementById("btn-start-sim").addEventListener("click", () => {
+            if (state.mapManager) state.mapManager.startSimulation();
+        });
+        document.getElementById("btn-pause-sim").addEventListener("click", () => {
+            if (state.mapManager) state.mapManager.pauseSimulation();
+        });
+        document.getElementById("btn-reset-view").addEventListener("click", () => {
+            if (state.mapManager) state.mapManager.resetView();
+        });
+
+        // Setup Route Card Clicks
+        setupRouteCardClicks();
+    }
+
+    function setupDropdowns() {
+        const startSelect = document.getElementById("select-start-node");
+        const shelterSelect = document.getElementById("select-shelter");
+        const reportRoadSelect = document.getElementById("report-road");
+
+        // Start Locations
+        startSelect.innerHTML = "";
+        SIMULATION_DATA.nodes.forEach(node => {
+            const opt = document.createElement("option");
+            opt.value = node.id;
+            opt.textContent = `${node.name} (${node.id})`;
+            if (node.id === state.startNodeId) opt.selected = true;
+            startSelect.appendChild(opt);
+        });
+
+        startSelect.addEventListener("change", (e) => {
+            state.startNodeId = e.target.value;
+            updateStartMarker();
+            calculateAndRenderRoutes();
+        });
+
+        // Shelters
+        shelterSelect.innerHTML = "";
+        SIMULATION_DATA.shelters.forEach(shelter => {
+            const opt = document.createElement("option");
+            opt.value = shelter.id;
+            opt.textContent = `${shelter.name} (${shelter.availableSpaces} spaces)`;
+            if (shelter.id === state.selectedShelterId) opt.selected = true;
+            shelterSelect.appendChild(opt);
+        });
+
+        shelterSelect.addEventListener("change", (e) => {
+            state.selectedShelterId = e.target.value;
+            updateShelterUI();
+            calculateAndRenderRoutes();
+        });
+
+        // Populate Report Road Corridor
+        if (reportRoadSelect) {
+            reportRoadSelect.innerHTML = "";
+            SIMULATION_DATA.edges.forEach(edge => {
+                const opt = document.createElement("option");
+                opt.value = edge.id;
+                opt.textContent = `${edge.name} (${edge.from} ↔ ${edge.to})`;
+                reportRoadSelect.appendChild(opt);
+            });
+        }
+    }
+
+    function applyScenario(disasterKey, shouldRecalculate = true) {
+        state.currentDisaster = disasterKey;
+        const disaster = SIMULATION_DATA.disasters[disasterKey];
+        if (!disaster) return;
+
+        state.graph.setHazardZones(disaster.affectedZones);
+        state.mapManager.renderHazardZones(disaster.affectedZones);
+
+        state.blockedRoads = new Set(disaster.blockedRoadIds);
+        state.graph.setBlockedEdges(state.blockedRoads);
+
+        const descEl = document.getElementById("radar-scenario-desc");
+        if (descEl) descEl.textContent = disaster.description;
+
+        // Render Canvas
+        state.mapManager.renderRoadNetwork(state.graph, SIMULATION_DATA.nodes, SIMULATION_DATA.edges);
+        state.mapManager.renderBlockedRoads(state.graph, SIMULATION_DATA.nodes, SIMULATION_DATA.edges);
+        state.mapManager.renderShelters(SIMULATION_DATA.shelters, state.selectedShelterId);
+        updateStartMarker();
+        updateShelterUI();
+
+        if (shouldRecalculate) {
+            calculateAndRenderRoutes();
+        }
+    }
+
+    function handleMapClick(x, y) {
+        const nearest = GeoUtils.findNearestNode(x, y, SIMULATION_DATA.nodes);
+        if (!nearest || !nearest.node) return;
+
+        state.startNodeId = nearest.node.id;
+
+        const select = document.getElementById("select-start-node");
+        if (select) select.value = nearest.node.id;
+
+        updateStartMarker();
+        calculateAndRenderRoutes();
+    }
+
+    function handleShelterClick(shelterId) {
+        state.selectedShelterId = shelterId;
+        const select = document.getElementById("select-shelter");
+        if (select) select.value = shelterId;
+
+        updateShelterUI();
+        calculateAndRenderRoutes();
+    }
+
+    function updateStartMarker() {
+        const node = SIMULATION_DATA.nodes.find(n => n.id === state.startNodeId);
+        if (node && state.mapManager) {
+            state.mapManager.renderStartLocation(node);
+        }
+    }
+
+    function updateShelterUI() {
+        const shelter = SIMULATION_DATA.shelters.find(s => s.id === state.selectedShelterId);
+        if (!shelter) return;
+
+        const nameEl = document.getElementById("r-shelter-name");
+        const capEl = document.getElementById("r-shelter-capacity");
+        const elevEl = document.getElementById("r-shelter-elevation");
+
+        if (nameEl) nameEl.textContent = shelter.name;
+        if (capEl) capEl.textContent = `${shelter.availableSpaces}/${shelter.capacity} spaces`;
+        if (elevEl) elevEl.textContent = shelter.elevation;
+    }
+
+    function autoSelectBestShelter() {
+        let bestShelter = null;
+        let lowestCost = Infinity;
+
+        SIMULATION_DATA.shelters.forEach(s => {
+            if (s.availableSpaces <= 0) return;
+            const res = runAStar(state.graph, state.startNodeId, s.nodeId, "risk_aware");
+            if (res.pathFound && res.calculatedCost < lowestCost) {
+                lowestCost = res.calculatedCost;
+                bestShelter = s;
+            }
+        });
+
+        if (bestShelter) {
+            state.selectedShelterId = bestShelter.id;
+            document.getElementById("select-shelter").value = bestShelter.id;
+            updateShelterUI();
+            calculateAndRenderRoutes();
+        }
+    }
+
+    function calculateAndRenderRoutes() {
+        const startId = state.startNodeId;
+        const shelter = SIMULATION_DATA.shelters.find(s => s.id === state.selectedShelterId);
+        if (!shelter) return;
+        const goalId = shelter.nodeId;
+
+        updateStartMarker();
+
+        // 1. Safest (Risk-Aware A*)
+        const rawSafest = runAStar(state.graph, startId, goalId, "risk_aware");
+        const safestRoute = computeRouteDetails(state.graph, rawSafest, "Recommended Safe Route");
+
+        // 2. Optimized (A* Distance)
+        const rawAStar = runAStar(state.graph, startId, goalId, "distance");
+        const astarRoute = computeRouteDetails(state.graph, rawAStar, "Optimized Route (A*)");
+
+        // 3. Shortest (Dijkstra)
+        const rawDijkstra = runDijkstra(state.graph, startId, goalId, "distance");
+        const dijkstraRoute = computeRouteDetails(state.graph, rawDijkstra, "Shortest Route (Dijkstra)");
+
+        state.latestRoutes = { safest: safestRoute, optimized: astarRoute, shortest: dijkstraRoute };
+
+        // Update Comparison Cards
+        updateRouteCards(safestRoute, astarRoute, dijkstraRoute);
+
+        // Render Polylines on Canvas Map
+        state.mapManager.renderRoutes(state.latestRoutes, state.activeHighlightRoute);
+    }
+
+    function updateRouteCards(safest, astar, dijkstra) {
+        const formatBreadcrumbs = (nodes) => {
+            if (!nodes || nodes.length === 0) return "No passable path available";
+            const map = new Map();
+            SIMULATION_DATA.nodes.forEach(n => map.set(n.id, n.name));
+            return nodes.map(id => map.get(id) || id).join(" ➔ ");
+        };
+
+        // Safest
+        document.getElementById("safest-dist").textContent = safest.pathFound ? safest.totalDistanceKm : "--";
+        document.getElementById("safest-time").textContent = safest.pathFound ? safest.estimatedTimeMin : "--";
+        document.getElementById("safest-risk-score").textContent = safest.pathFound ? `${safest.riskScore}/100` : "--";
+        document.getElementById("safest-path-breadcrumbs").textContent = formatBreadcrumbs(safest.pathNodes);
+        document.getElementById("safest-desc").textContent = safest.description;
+
+        // A*
+        document.getElementById("opt-dist").textContent = astar.pathFound ? astar.totalDistanceKm : "--";
+        document.getElementById("opt-time").textContent = astar.pathFound ? astar.estimatedTimeMin : "--";
+        document.getElementById("opt-risk-score").textContent = astar.pathFound ? `${astar.riskScore}/100` : "--";
+        document.getElementById("opt-path-breadcrumbs").textContent = formatBreadcrumbs(astar.pathNodes);
+        document.getElementById("opt-desc").textContent = astar.description;
+
+        // Dijkstra
+        document.getElementById("short-dist").textContent = dijkstra.pathFound ? dijkstra.totalDistanceKm : "--";
+        document.getElementById("short-time").textContent = dijkstra.pathFound ? dijkstra.estimatedTimeMin : "--";
+        document.getElementById("short-risk-score").textContent = dijkstra.pathFound ? `${dijkstra.riskScore}/100` : "--";
+        document.getElementById("short-path-breadcrumbs").textContent = formatBreadcrumbs(dijkstra.pathNodes);
+        document.getElementById("short-desc").textContent = dijkstra.description;
+    }
+
+    function setupRouteCardClicks() {
+        const cards = document.querySelectorAll(".route-detail-card");
+        cards.forEach(card => {
+            card.addEventListener("click", () => {
+                const routeKey = card.getAttribute("data-route-key");
+                cards.forEach(c => c.classList.remove("active"));
+                card.classList.add("active");
+
+                state.activeHighlightRoute = routeKey;
+                state.mapManager.renderRoutes(state.latestRoutes, routeKey);
+            });
+        });
+
+        document.getElementById("btn-select-safest").addEventListener("click", (e) => {
+            e.stopPropagation();
+            document.getElementById("card-route-safest").click();
+        });
+        document.getElementById("btn-select-optimized").addEventListener("click", (e) => {
+            e.stopPropagation();
+            document.getElementById("card-route-optimized").click();
+        });
+        document.getElementById("btn-select-shortest").addEventListener("click", (e) => {
+            e.stopPropagation();
+            document.getElementById("card-route-shortest").click();
+        });
+    }
+
+    /**
+     * 4. AI STUDIO LOGIC (MATCHING PPT SLIDE 7)
+     */
+    const AI_SAMPLES = {
+        "severe-crack": {
+            defect: "Transverse Structural Fracture",
+            conf: "94.8%",
+            severity: "HIGH (Cost Multiplier: +5.0)",
+            severityLevel: "high",
+            bbox: "[x: 180, y: 110, w: 260, h: 140]",
+            boxStyle: { top: "90px", left: "180px", width: "260px", height: "140px", border: "2px dashed #ef4444" },
+            road: "Main River Bridge (E6)",
+            roadId: "E6",
+            action: "Close corridor and trigger route detour"
+        },
+        "water-pothole": {
+            defect: "Hydraulic Crater & Pothole Subsidence",
+            conf: "92.1%",
+            severity: "HIGH (Cost Multiplier: +5.0)",
+            severityLevel: "high",
+            bbox: "[x: 210, y: 120, w: 200, h: 110]",
+            boxStyle: { top: "110px", left: "210px", width: "200px", height: "110px", border: "2px dashed #ef4444" },
+            road: "Estuary Link Road (E7)",
+            roadId: "E7",
+            action: "Water logging >0.8m. Avoid road."
+        },
+        "asphalt-fatigue": {
+            defect: "Alligator Fatigue Cracking",
+            conf: "88.4%",
+            severity: "MEDIUM (Cost Multiplier: +2.5)",
+            severityLevel: "medium",
+            bbox: "[x: 150, y: 90, w: 300, h: 150]",
+            boxStyle: { top: "90px", left: "150px", width: "300px", height: "150px", border: "2px dashed #f59e0b" },
+            road: "Market to Industrial Way (E15)",
+            roadId: "E15",
+            action: "Severe road wear. Reduce speed to 15 km/h."
+        },
+        "surface-raveling": {
+            defect: "Surface Binder Oxidation & Raveling",
+            conf: "91.3%",
+            severity: "LOW (Cost Multiplier: +0.8)",
+            severityLevel: "low",
+            bbox: "[x: 190, y: 130, w: 180, h: 90]",
+            boxStyle: { top: "120px", left: "190px", width: "180px", height: "90px", border: "2px dashed #10b981" },
+            road: "Central Metro Flyover (E10)",
+            roadId: "E10",
+            action: "Minor surface aggregate loss. Normal traffic."
+        }
+    };
+
+    function setupAiStudio() {
+        const sampleBoxes = document.querySelectorAll(".sample-box");
+        sampleBoxes.forEach(box => {
+            box.addEventListener("click", () => {
+                sampleBoxes.forEach(b => b.classList.remove("active"));
+                box.classList.add("active");
+
+                const sampleKey = box.getAttribute("data-sample");
+                state.currentAiSample = sampleKey;
+                renderAiVisionCanvas(sampleKey);
+            });
+        });
+
+        // Apply detected hazard to live radar
+        const applyBtn = document.getElementById("btn-apply-to-route");
+        if (applyBtn) {
+            applyBtn.addEventListener("click", () => {
+                const sample = AI_SAMPLES[state.currentAiSample];
+                if (sample && sample.roadId) {
+                    state.blockedRoads.add(sample.roadId);
+                    state.graph.setBlockedEdges(state.blockedRoads);
+                    calculateAndRenderRoutes();
+                    switchView("view-radar");
+                }
+            });
+        }
+
+        renderAiVisionCanvas("severe-crack");
+    }
+
+    function renderAiVisionCanvas(sampleKey) {
+        const sample = AI_SAMPLES[sampleKey];
+        if (!sample) return;
+
+        document.getElementById("t-defect").textContent = sample.defect;
+        document.getElementById("t-conf").textContent = sample.conf;
+        document.getElementById("t-severity").textContent = sample.severity;
+        document.getElementById("t-bbox").textContent = sample.bbox;
+        document.getElementById("t-road").textContent = sample.road;
+        document.getElementById("t-action").textContent = sample.action;
+
+        const box = document.getElementById("detection-box");
+        const tag = document.getElementById("box-tag");
+        box.style.top = sample.boxStyle.top;
+        box.style.left = sample.boxStyle.left;
+        box.style.width = sample.boxStyle.width;
+        box.style.height = sample.boxStyle.height;
+        box.style.border = sample.boxStyle.border;
+        tag.textContent = `${sample.defect.split(" ")[0]}: ${sample.conf}`;
+
+        const canvas = document.getElementById("ai-vision-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(0, 0, w, h);
+
+        // Asphalt texture
+        for (let i = 0; i < 350; i++) {
+            ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.25)";
+            ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+        }
+
+        // Yellow road center divider
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.4)";
+        ctx.lineWidth = 5;
+        ctx.setLineDash([18, 22]);
+        ctx.beginPath();
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Draw crack or pothole based on sample
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 4;
+        if (sampleKey === "severe-crack") {
+            ctx.beginPath();
+            ctx.moveTo(190, 110); ctx.lineTo(260, 160); ctx.lineTo(320, 130); ctx.lineTo(390, 190); ctx.lineTo(440, 150);
+            ctx.stroke();
+        } else if (sampleKey === "water-pothole") {
+            ctx.fillStyle = "#090d16";
+            ctx.beginPath();
+            ctx.ellipse(310, 165, 70, 40, 0.1, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "rgba(56, 189, 248, 0.2)";
+            ctx.beginPath();
+            ctx.ellipse(305, 160, 45, 20, 0.1, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (sampleKey === "asphalt-fatigue") {
+            ctx.lineWidth = 1.5;
+            for (let x = 180; x < 420; x += 32) {
+                for (let y = 100; y < 220; y += 28) {
+                    ctx.strokeRect(x + Math.random() * 6, y + Math.random() * 6, 28, 22);
+                }
+            }
+        } else {
+            for (let i = 0; i < 50; i++) {
+                ctx.fillStyle = "#334155";
+                ctx.beginPath();
+                ctx.arc(200 + Math.random() * 160, 130 + Math.random() * 70, 3 + Math.random() * 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+    }
+
+    /**
+     * 5. REPORT HAZARD FORM SUBMIT
+     */
+    function setupHazardReportForm() {
+        const form = document.getElementById("hazard-report-form");
+        if (!form) return;
+
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const roadId = document.getElementById("report-road").value;
+            const severity = document.getElementById("report-severity").value;
+
+            if (severity === "high") {
+                state.blockedRoads.add(roadId);
+                state.graph.setBlockedEdges(state.blockedRoads);
+            }
+
+            // Update KPI counters
+            const totalEl = document.getElementById("kpi-total-hazards");
+            if (totalEl) totalEl.textContent = parseInt(totalEl.textContent) + 1;
+
+            calculateAndRenderRoutes();
+            alert("✅ Hazard successfully reported! Live evacuation routes have been updated.");
+            switchView("view-radar");
+        });
+    }
+
+    /**
+     * 6. HOME HERO ACTIONS
+     */
+    function setupHomeActions() {
+        const launchRadarBtn = document.getElementById("btn-hero-launch-radar");
+        const exploreAiBtn = document.getElementById("btn-hero-view-ai");
+
+        if (launchRadarBtn) {
+            launchRadarBtn.addEventListener("click", () => switchView("view-radar"));
+        }
+        if (exploreAiBtn) {
+            exploreAiBtn.addEventListener("click", () => switchView("view-studio"));
+        }
+    }
+
+    // Launch Application
+    init();
+});

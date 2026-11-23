@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ALT-001",
+    "disaster_type": "Flood",
+    "severity": "Critical",
+    "title": "RED ALERT: Brahmaputra Catastrophic Flooding – Assam",
+    "location": "Guwahati, Assam",
+    "timestamp": "2026-11-23 06:00 AM",
+    "description": "Brahmaputra river has breached its banks at multiple points. Guwahati–Siliguri highway (NH-27) is submerged. Immediate evacuation ordered for 15 lakh people in Kamrup district.",
+    "instructions": "Evacuate immediately via NH-15 to Meghalaya highlands. Avoid NH-27 and NH-37. Move to Nehru Stadium Relief Camp. Call 1078 for NDRF assistance."
+  },
+  {
+    "id": "ALT-002",
+    "disaster_type": "Cyclone",
+    "severity": "Critical",
+    "title": "CYCLONE ALERT: Category 4 Storm Making Landfall – Odisha Coast",
+    "location": "Bhubaneswar, Puri, Cuttack – Odisha",
+    "timestamp": "2026-11-23 08:30 AM",
+    "description": "Severe cyclonic storm 'VARUN' (120 km/h winds) expected landfall near Puri at 2:00 PM. Storm surge of 4–6 metres predicted along coast. NH-16 coastal highway will be impassable.",
+    "instructions": "Move inland immediately. Avoid all coastal roads. Use NH-55 toward Sambalpur or NH-53 toward Raipur. Report to SAI Stadium Relief Camp, Bhubaneswar."
+  },
+  {
+    "id": "ALT-003",
+    "disaster_type": "Earthquake",
+    "severity": "High",
+    "title": "EARTHQUAKE ALERT: M6.8 Tremor – Uttarakhand",
+    "location": "Dehradun, Haridwar – Uttarakhand",
+    "timestamp": "2026-11-23 05:14 AM",
+    "description": "Magnitude 6.8 earthquake struck 40 km north of Dehradun at 05:14 AM. Kedarnath Highway (NH-109) and Rishikesh–Badrinath road are blocked due to landslides. Multiple bridges damaged.",
+    "instructions": "Do not use mountain highways. Evacuate to Dehradun city via Haridwar road (NH-58). Do not enter damaged buildings. Move to open NDRF camp at Parade Ground, Dehradun."
+  },
+  {
+    "id": "ALT-004",
+    "disaster_type": "Flood",
+    "severity": "High",
+    "title": "HIGH ALERT: Ganga River Overflow – Bihar",
+    "location": "Patna, Darbhanga, Muzaffarpur – Bihar",
+    "timestamp": "2026-11-23 10:00 AM",
+    "description": "Ganga river at Patna has crossed danger mark by 2.1 metres. NH-19 (Patna–Varanasi) is flooded at multiple stretches. 8 districts under flood alert.",
+    "instructions": "Move to Gandhi Maidan Relief Camp, Patna. Use Patna–Ara–Buxar elevated highway. Avoid NH-28 and NH-31 in Muzaffarpur. Contact SDRF: 0612-2217050."
+  },
+  {
+    "id": "ALT-005",
+    "disaster_type": "Wildfire",
+    "severity": "High",
+    "title": "FOREST FIRE ALERT: Uttarakhand Wildfire – NH-58 Blocked",
+    "location": "Dehradun–Haridwar Highway – Uttarakhand",
+    "timestamp": "2026-11-23 11:30 AM",
+    "description": "Active forest fire along NH-58 Dehradun–Delhi route. 3 km stretch near Muzaffarnagar burning. Chandigarh–Shimla NH-5 also under smoke warning. Visibility reduced to 50 metres.",
+    "instructions": "Take Saharanpur bypass (NH-709) instead of NH-58. Do not use NH-5 toward Shimla. Emergency vehicles only on forest roads. Call Fire Department: 101."
+  },
+  {
+    "id": "ALT-006",
+    "disaster_type": "Tsunami",
+    "severity": "Critical",
+    "title": "TSUNAMI WARNING: Undersea Earthquake M7.9 – Bay of Bengal",
+    "location": "Tamil Nadu, Andhra Pradesh, Odisha Coastlines",
+    "timestamp": "2026-11-23 03:45 AM",
+    "description": "Undersea earthquake M7.9 detected 300 km east of Chennai. Tsunami waves of 3–5 metres expected to hit Tamil Nadu coast at 05:30 AM. All coastal areas within 10 km must evacuate.",
+    "instructions": "EVACUATE IMMEDIATELY. Move to high ground (minimum 30 metres above sea level). Avoid all coastal highways (NH-16, NH-66). Reach Chennai Anna University Shelter Camp. Call 1070."
+  }
+]

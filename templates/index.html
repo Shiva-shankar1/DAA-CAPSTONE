@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Disaster Evacuation Route Planner | CSA0624</title>
+
+  <!-- Leaflet.js (map library – free, no API key needed) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js for dashboard pie chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Our custom stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SIDEBAR NAVIGATION
+═══════════════════════════════════════════════════════════════════ -->
+<div class="sidebar">
+
+  <!-- Brand / Logo -->
+  <div class="sidebar-brand">
+    <div class="brand-icon">🚨</div>
+    <div class="brand-text">
+      <span class="brand-title">EvacRoute</span>
+      <span class="brand-sub">CSA0624 – DAA Project</span>
+    </div>
+  </div>
+
+  <!-- Nav links -->
+  <nav class="sidebar-nav">
+    <a class="nav-item active" data-section="dashboard"  onclick="showSection('dashboard')">
+      <span class="nav-icon">🏠</span> Dashboard
+    </a>
+    <a class="nav-item" data-section="map"       onclick="showSection('map')">
+      <span class="nav-icon">🗺️</span> Disaster Map
+    </a>
+    <a class="nav-item" data-section="planner"   onclick="showSection('planner')">
+      <span class="nav-icon">📍</span> Route Planner
+    </a>
+    <a class="nav-item" data-section="risk"      onclick="showSection('risk')">
+      <span class="nav-icon">⚠️</span> Risk Analysis
+    </a>
+    <a class="nav-item" data-section="shelters"  onclick="showSection('shelters')">
+      <span class="nav-icon">🏥</span> Shelters
+    </a>
+    <a class="nav-item" data-section="alerts"    onclick="showSection('alerts')">
+      <span class="nav-icon">🔔</span> Alerts
+    </a>
+    <a class="nav-item" data-section="evacstatus" onclick="showSection('evacstatus')">
+      <span class="nav-icon">🚶</span> Evacuation Status
+    </a>
+  </nav>
+
+  <!-- Status badge at bottom of sidebar -->
+  <div class="sidebar-footer">
+    <div class="system-status">
+      <span class="status-dot online"></span> System Active
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     MAIN CONTENT AREA
+═══════════════════════════════════════════════════════════════════ -->
+<div class="main-content">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">📊 Dashboard</div>
+    <div class="topbar-right">
+      <span class="topbar-badge danger" id="alert-badge">⚠️ 0 Active Alerts</span>
+      <span class="topbar-info">SIMATS Engineering</span>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <!-- SECTION 1: DASHBOARD -->
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="section-dashboard" class="page-section active">
+    <div class="section-header">
+      <h2>🏠 Dashboard Overview</h2>
+      <p>Real-time summary of disaster response operations</p>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stats-grid">
+      <div class="stat-card red">
+        <div class="stat-icon">🌊</div>
+        <div class="stat-value" id="stat-disasters">–</div>
+        <div class="stat-label">Disaster Types</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-value" id="stat-alerts">–</div>
+        <div class="stat-label">Active Alerts</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">🏥</div>
+        <div class="stat-value" id="stat-shelters">–</div>
+        <div class="stat-label">Available Shelters</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-icon">🛣️</div>
+        <div class="stat-value" id="stat-roads">–</div>
+        <div class="stat-label">Road Segments</div>
+      </div>
+    </div>
+
+    <!-- Algorithm info + chart side by side -->
+    <div class="dashboard-lower">
+      <div class="card algo-info">
+        <h3>⚙️ Algorithms Used</h3>
+        <div class="algo-row">
+          <div class="algo-badge dijkstra">Dijkstra</div>
+          <div class="algo-desc">Finds the <strong>shortest path</strong> using edge weights. Explores all reachable nodes systematically using a min-heap priority queue.</div>
+        </div>
+        <div class="algo-row">
+          <div class="algo-badge astar">A* Search</div>
+          <div class="algo-desc">Finds the <strong>optimised path</strong> using heuristic f(n)=g(n)+h(n). Haversine distance is used as h(n) to guide the search toward the goal faster.</div>
+        </div>
+        <div class="algo-row">
+          <div class="algo-badge safe">Risk-Aware A*</div>
+          <div class="algo-desc">Same as A* but edge weight = <strong>Distance × (1 + Risk Penalty)</strong>. Avoids high-risk and blocked roads, prioritising safety over distance.</div>
+        </div>
+        <div class="cost-formula">
+          <strong>Route Cost Formula:</strong><br/>
+          Cost = Distance × (1 + Risk Penalty)<br/>
+          <small>Critical = ×5.0 &nbsp;|&nbsp; High = ×3.0 &nbsp;|&nbsp; Medium = ×1.5 &nbsp;|&nbsp; Low = ×1.0</small>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <h3>📊 Road Risk Distribution</h3>
+        <canvas id="riskChart" height="230"></canvas>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <!-- SECTION 2: DISASTER MAP -->
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="section-map" class="page-section">
+    <div class="section-header">
+      <h2>🗺️ Disaster Map</h2>
+      <p>Interactive map showing hazard zones, shelters, and road network</p>
+    </div>
+
+    <div class="map-controls">
+      <label>Select Disaster Type:</label>
+      <select id="map-disaster-select" onchange="loadDisasterOnMap()">
+        <option value="none">— No Disaster —</option>
+        <option value="flood">🌊 Flood</option>
+        <option value="fire">🔥 Fire</option>
+        <option value="cyclone">🌀 Cyclone</option>
+        <option value="earthquake">🌍 Earthquake</option>
+      </select>
+      <button class="btn btn-primary" onclick="loadDisasterOnMap()">Update Map</button>
+      <button class="btn btn-secondary" onclick="clearMapLayers()">Clear Layers</button>
+    </div>
+
+    <!-- Leaflet map container -->
+    <div id="map-container"></div>
+
+    <!-- Map legend -->
+    <div class="map-legend">
+      <div class="legend-title">Map Legend</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#dc2626"></span> Critical Zone</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#f97316"></span> High Risk Zone</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#eab308"></span> Medium Risk Zone</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#22c55e"></span> Safe Zone</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span> Emergency Shelter</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#8b5cf6"></span> Road Junction</div>
+    </div>
+  </section>
+
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <!-- SECTION 3: ROUTE PLANNER -->
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="section-planner" class="page-section">
+    <div class="section-header">
+      <h2>📍 Evacuation Route Planner</h2>
+      <p>Calculate the best evacuation route using Dijkstra and A* algorithms</p>
+    </div>
+
+    <div class="planner-layout">
+
+      <!-- Left: Form -->
+      <div class="planner-form card">
+        <h3>🔧 Route Parameters</h3>
+
+        <div class="form-group">
+          <label>Starting Location (Graph Node)</label>
+          <select id="start-node">
+            <option value="">— Select starting point —</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Destination Shelter</label>
+          <select id="shelter-select">
+            <option value="">— Select shelter —</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Disaster Type</label>
+          <select id="disaster-type">
+            <option value="none">— No Disaster —</option>
+            <option value="flood">🌊 Flood</option>
+            <option value="fire">🔥 Fire</option>
+            <option value="cyclone">🌀 Cyclone</option>
+            <option value="earthquake">🌍 Earthquake</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Manually Block Roads (optional)</label>
+          <div id="blocked-roads-list" class="checkbox-list">
+            <!-- Filled by JavaScript -->
+          </div>
+        </div>
+
+        <button class="btn btn-danger btn-full" onclick="calculateRoute()">
+          🚀 Calculate Evacuation Routes
+        </button>
+        <button class="btn btn-secondary btn-full" onclick="clearRoutes()" style="margin-top:8px">
+          🗑️ Clear Results
+        </button>
+
+        <!-- Spinner -->
+        <div id="loading-spinner" class="spinner hidden">⏳ Running algorithms…</div>
+      </div>
+
+      <!-- Right: Results -->
+      <div class="planner-results">
+        <div id="route-results" class="hidden">
+
+          <!-- Route map for planner section -->
+          <div class="card" style="margin-bottom:16px">
+            <h3>🗺️ Route Map</h3>
+            <div id="planner-map-container"></div>
+          </div>
+
+          <!-- 3 route cards -->
+          <div class="routes-grid">
+
+            <div class="route-card green-card" id="card-safest">
+              <div class="route-card-header">
+                <span class="route-badge safe-badge">✅ Safest Route</span>
+                <span class="route-algo" id="safest-algo">A* Risk-Aware</span>
+              </div>
+              <div class="route-stats">
+                <div class="rs"><span>📏 Distance</span><strong id="safest-dist">–</strong></div>
+                <div class="rs"><span>⏱️ Est. Time</span><strong id="safest-time">–</strong></div>
+                <div class="rs"><span>🛡️ Safety</span><strong id="safest-safety">–</strong></div>
+                <div class="rs"><span>⚠️ Risk Segs</span><strong id="safest-risk">–</strong></div>
+              </div>
+              <div class="route-path">
+                <strong>🗺️ Route:</strong>
+                <div id="safest-path" class="path-steps"></div>
+              </div>
+            </div>
+
+            <div class="route-card blue-card" id="card-optimized">
+              <div class="route-card-header">
+                <span class="route-badge opt-badge">⚡ Optimized Route</span>
+                <span class="route-algo" id="opt-algo">A* Distance</span>
+              </div>
+              <div class="route-stats">
+                <div class="rs"><span>📏 Distance</span><strong id="opt-dist">–</strong></div>
+                <div class="rs"><span>⏱️ Est. Time</span><strong id="opt-time">–</strong></div>
+                <div class="rs"><span>🛡️ Safety</span><strong id="opt-safety">–</strong></div>
+                <div class="rs"><span>⚠️ Risk Segs</span><strong id="opt-risk">–</strong></div>
+              </div>
+              <div class="route-path">
+                <strong>🗺️ Route:</strong>
+                <div id="opt-path" class="path-steps"></div>
+              </div>
+            </div>
+
+            <div class="route-card red-card" id="card-shortest">
+              <div class="route-card-header">
+                <span class="route-badge short-badge">📏 Shortest Route</span>
+                <span class="route-algo" id="short-algo">Dijkstra</span>
+              </div>
+              <div class="route-stats">
+                <div class="rs"><span>📏 Distance</span><strong id="short-dist">–</strong></div>
+                <div class="rs"><span>⏱️ Est. Time</span><strong id="short-time">–</strong></div>
+                <div class="rs"><span>🛡️ Safety</span><strong id="short-safety">–</strong></div>
+                <div class="rs"><span>⚠️ Risk Segs</span><strong id="short-risk">–</strong></div>
+              </div>
+              <div class="route-path">
+                <strong>🗺️ Route:</strong>
+                <div id="short-path" class="path-steps"></div>
+              </div>
+            </div>
+
+          </div><!-- end routes-grid -->
+
+          <!-- Algorithm performance comparison -->
+          <div class="card perf-card">
+            <h3>📈 Algorithm Performance Comparison</h3>
+            <table class="perf-table">
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Mode</th>
+                  <th>Distance</th>
+                  <th>Time (est.)</th>
+                  <th>Nodes Visited</th>
+                  <th>Runtime (ms)</th>
+                  <th>Safety Rating</th>
+                </tr>
+              </thead>
+              <tbody id="perf-table-body"></tbody>
+            </table>
+          </div>
+
+        </div><!-- #route-results -->
+
+        <!-- Placeholder when no results yet -->
+        <div id="no-results-placeholder" class="placeholder-card">
+          <div class="placeholder-icon">🗺️</div>
+          <p>Select starting location, shelter and disaster type, then click <strong>Calculate Evacuation Routes</strong>.</p>
+          <p class="placeholder-sub">The system will run Dijkstra and A* and compare 3 route options.</p>
+        </div>
+
+      </div><!-- .planner-results -->
+    </div><!-- .planner-layout -->
+  </section>
+
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <!-- SECTION 4: RISK ANALYSIS -->
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="section-risk" class="page-section">
+    <div class="section-header">
+      <h2>⚠️ Risk Analysis</h2>
+      <p>Road segment risk levels and status overview</p>
+    </div>
+
+    <div class="card">
+      <h3>Road Network Risk Table</h3>
+      <table class="risk-table">
+        <thead>
+          <tr>
+            <th>Road Name</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Distance</th>
+            <th>Speed</th>
+            <th>Default Status</th>
+            <th>Risk Level</th>
+          </tr>
+        </thead>
+        <tbody id="risk-table-body">
+          <tr><td colspan="7" style="text-align:center;color:#888">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <!-- SECTION 5: SHELTERS -->
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="section-shelters" class="page-section">
+    <div class="section-header">
+      <h2>🏥 Emergency Shelters</h2>
+      <p>All registered evacuation shelters and their capacity</p>
+    </div>
+    <div id="shelters-grid" class="shelters-grid">
+      <p>Loading shelter information…</p>
+    </div>
+  </section>
+
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <!-- SECTION 6: ALERTS -->
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="section-alerts" class="page-section">
+    <div class="section-header">
+      <h2>🔔 Emergency Alerts</h2>
+      <p>Active alerts and evacuation instructions</p>
+    </div>
+    <div id="alerts-list" class="alerts-list">
+      <p>Loading alerts…</p>
+    </div>
+  </section>
+
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <!-- SECTION 7: EVACUATION STATUS -->
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <section id="section-evacstatus" class="page-section">
+    <div class="section-header">
+      <h2>🚶 Evacuation Status</h2>
+      <p>Update your personal evacuation status and view emergency contacts</p>
+    </div>
+
+    <div class="evac-layout">
+
+      <!-- Status selector -->
+      <div class="card evac-status-card">
+        <h3>Your Evacuation Status</h3>
+        <p>Select your current status so emergency teams can track you:</p>
+
+        <div class="status-options">
+          <button class="status-btn safe-btn" onclick="setEvacStatus('Safe')">
+            ✅ Safe
+          </button>
+          <button class="status-btn evac-btn" onclick="setEvacStatus('Evacuating')">
+            🚶 Evacuating
+          </button>
+          <button class="status-btn help-btn" onclick="setEvacStatus('Needs Assistance')">
+            🆘 Needs Assistance
+          </button>
+        </div>
+
+        <div id="status-display" class="status-display hidden">
+          <span id="status-text">–</span>
+        </div>
+      </div>
+
+      <!-- Emergency contacts -->
+      <div class="card contacts-card">
+        <h3>📞 Emergency Contacts</h3>
+        <div class="contact-list">
+          <div class="contact-item">
+            <span class="contact-icon">🚒</span>
+            <div>
+              <strong>Fire Department</strong>
+              <span>101</span>
+            </div>
+          </div>
+          <div class="contact-item">
+            <span class="contact-icon">🚑</span>
+            <div>
+              <strong>Ambulance / Medical</strong>
+              <span>108</span>
+            </div>
+          </div>
+          <div class="contact-item">
+            <span class="contact-icon">👮</span>
+            <div>
+              <strong>Police</strong>
+              <span>100</span>
+            </div>
+          </div>
+          <div class="contact-item">
+            <span class="contact-icon">🌊</span>
+            <div>
+              <strong>Disaster Management (NDMA)</strong>
+              <span>1078</span>
+            </div>
+          </div>
+          <div class="contact-item">
+            <span class="contact-icon">🏥</span>
+            <div>
+              <strong>SIMATS Emergency</strong>
+              <span>+91 44 2680 0000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Safety instructions -->
+      <div class="card instructions-card">
+        <h3>📋 Evacuation Instructions</h3>
+        <ol class="instructions-list">
+          <li>Stay calm and move to higher ground if flooding is nearby.</li>
+          <li>Follow the recommended green route on the map.</li>
+          <li>Do not use roads marked as blocked or in red zones.</li>
+          <li>Keep emergency contacts with you at all times.</li>
+          <li>Help elderly and disabled people evacuate first.</li>
+          <li>Carry essentials: water, documents, medicine, phone charger.</li>
+          <li>Register your status with authorities upon reaching a shelter.</li>
+        </ol>
+      </div>
+
+    </div><!-- .evac-layout -->
+  </section>
+
+</div><!-- .main-content -->
+
+
+<!-- Our frontend JavaScript -->
+<script src="/static/js/app.js"></script>
+
+</body>
+</html>

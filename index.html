@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadIntel AI v8.4 | Smart Disaster Evacuation Route Planner | SIMATS Engineering</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- =====================================================================
+         TOP NAVBAR (EXACT PIXEL MATCH TO USER'S SCREENSHOT & PPT)
+         ===================================================================== -->
+    <header class="app-navbar">
+        <div class="nav-left">
+            <!-- Brand Logo -->
+            <div class="brand-logo-container">
+                <div class="shield-icon-badge">
+                    <svg width="22" height="24" viewBox="0 0 24 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 1L2 5V12C2 19 6.5 25.5 12 27C17.5 25.5 22 19 22 12V5L12 1Z" stroke="#4f46e5" stroke-width="2.5" fill="none"/>
+                        <circle cx="12" cy="18" r="1.5" fill="#4f46e5"/>
+                        <path d="M12 9V14" stroke="#4f46e5" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="brand-text-block">
+                    <div class="brand-title-row">
+                        <span class="brand-name">RoadIntel</span>
+                        <span class="version-pill">AI v8.4</span>
+                    </div>
+                    <span class="brand-subtext">POTHOLE & DISASTER INTELLIGENCE</span>
+                </div>
+            </div>
+
+            <!-- Navigation Pills -->
+            <nav class="nav-pills-bar">
+                <button class="nav-btn" data-view="view-home">
+                    <span class="icon">🏠</span> Home
+                </button>
+                <button class="nav-btn" data-view="view-studio">
+                    <span class="icon">⛶</span> AI Studio
+                </button>
+                <button class="nav-btn" data-view="view-radar">
+                    <span class="icon">🎯</span> Live Radar
+                </button>
+                <button class="nav-btn" data-view="view-report">
+                    <span class="icon">➕</span> Report Hazard
+                </button>
+                <button class="nav-btn active" data-view="view-analytics">
+                    <span class="icon">📊</span> Analytics
+                </button>
+            </nav>
+        </div>
+
+        <div class="nav-right">
+            <!-- YOLO Status Pill -->
+            <div class="yolo-status-badge">
+                <span class="status-green-dot"></span>
+                <span class="yolo-chip-icon">🖧</span>
+                <span class="yolo-label">YOLO v8: <b>Active</b></span>
+            </div>
+
+            <!-- Demo Role Dropdown -->
+            <div class="demo-role-btn" id="btn-demo-role" title="Simulate different roles (Citizen, Authority, First Responder)">
+                <span class="signal-icon">((•))</span>
+                <span class="role-text" id="active-role-text">Demo Role</span>
+                <span class="dropdown-caret">▾</span>
+            </div>
+
+            <!-- Sign In / Profile -->
+            <button class="btn-signin" id="btn-auth">Sign In</button>
+        </div>
+    </header>
+
+    <!-- ACADEMIC AFFILIATION STRIP (SIMATS CSA0624 DAA) -->
+    <div class="academic-strip">
+        <div class="strip-left">
+            <span>🏛️ <strong>SIMATS ENGINEERING</strong> (Saveetha Institute of Medical and Technical Sciences)</span>
+            <span class="separator">|</span>
+            <span>Subject: <strong>CSA0624 – Design and Analysis of Algorithms</strong></span>
+            <span class="separator">|</span>
+            <span>Guide: <strong>Dr. Gnanajeyaraman</strong></span>
+        </div>
+        <div class="strip-right">
+            <span>Team: <b>Ganji Madhan Kumar</b> (192472328), <b>P. Karthik</b> (192524222), <b>M. Teja</b></span>
+        </div>
+    </div>
+
+    <!-- MAIN BODY CONTAINER (SWITCHES BETWEEN VIEWS) -->
+    <main class="main-body">
+
+        <!-- =================================================================
+             VIEW 1: SYSTEM ANALYTICS & DAMAGE TRENDS (EXACT MATCH TO USER IMAGE)
+             ================================================================= -->
+        <section id="view-analytics" class="view-pane active">
+            
+            <!-- Page Header -->
+            <div class="pane-header-row">
+                <div class="header-left-col">
+                    <div class="section-pre-title">📊 EXECUTIVE ROAD INTELLIGENCE & TELEMETRY</div>
+                    <h1 class="section-main-heading">System Analytics & Damage Trends</h1>
+                    <p class="section-sub-heading">Aggregated statistical insights, severity distributions, and municipal repair lifecycle metrics.</p>
+                </div>
+                <div class="header-right-col">
+                    <button class="btn-export-report" id="btn-export-report">
+                        <span class="export-icon">📥</span> Export Analytics Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 KPI Metrics Cards (Exact Match to User Image) -->
+            <div class="kpi-cards-grid">
+                
+                <!-- Card 1: Total Hazards Logged -->
+                <div class="kpi-card">
+                    <div class="kpi-card-top">
+                        <span class="kpi-label">TOTAL HAZARDS LOGGED</span>
+                        <div class="kpi-icon-bubble bubble-blue">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-number" id="kpi-total-hazards">14</div>
+                    <div class="kpi-subtext text-growth">
+                        <span class="arrow-up">↗</span> +18.2% vs last month
+                    </div>
+                </div>
+
+                <!-- Card 2: Resolution Rate -->
+                <div class="kpi-card">
+                    <div class="kpi-card-top">
+                        <span class="kpi-label">RESOLUTION RATE</span>
+                        <div class="kpi-icon-bubble bubble-green">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                <polyline points="22 4 12 14.01 9 11.01"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-number text-green" id="kpi-resolution-rate">85%</div>
+                    <div class="kpi-subtext text-muted">
+                        12 hazards fully secured
+                    </div>
+                </div>
+
+                <!-- Card 3: High Severity Alerts -->
+                <div class="kpi-card">
+                    <div class="kpi-card-top">
+                        <span class="kpi-label">HIGH SEVERITY ALERTS</span>
+                        <div class="kpi-icon-bubble bubble-red">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-number text-red" id="kpi-high-alerts">3</div>
+                    <div class="kpi-subtext text-muted">
+                        Auto-dispatched via SMTP
+                    </div>
+                </div>
+
+                <!-- Card 4: Active Authorities -->
+                <div class="kpi-card">
+                    <div class="kpi-card-top">
+                        <span class="kpi-label">ACTIVE AUTHORITIES</span>
+                        <div class="kpi-icon-bubble bubble-purple">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-number text-purple" id="kpi-authorities">2</div>
+                    <div class="kpi-subtext text-muted">
+                        Avg Turnaround: 36.4 Hours
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Lower Analytics Visualizations (Two Large White Cards) -->
+            <div class="charts-two-col-grid">
+                
+                <!-- Left Chart: Monthly Incident Trend -->
+                <div class="white-chart-box">
+                    <div class="chart-box-header">
+                        <div>
+                            <h3 class="chart-box-title">Monthly Incident Trend</h3>
+                            <p class="chart-box-sub">Total detected road hazard submissions over time</p>
+                        </div>
+                        <span class="window-pill">6-Month Window</span>
+                    </div>
+
+                    <!-- Clean Interactive Bar / Trend Chart -->
+                    <div class="monthly-trend-visual">
+                        <div class="trend-bar-col">
+                            <div class="trend-bar-fill" style="height: 35%;"></div>
+                            <span class="month-name">Jan</span>
+                            <span class="month-val">12</span>
+                        </div>
+                        <div class="trend-bar-col">
+                            <div class="trend-bar-fill" style="height: 50%;"></div>
+                            <span class="month-name">Feb</span>
+                            <span class="month-val">19</span>
+                        </div>
+                        <div class="trend-bar-col">
+                            <div class="trend-bar-fill" style="height: 42%;"></div>
+                            <span class="month-name">Mar</span>
+                            <span class="month-val">15</span>
+                        </div>
+                        <div class="trend-bar-col">
+                            <div class="trend-bar-fill" style="height: 70%;"></div>
+                            <span class="month-name">Apr</span>
+                            <span class="month-val">28</span>
+                        </div>
+                        <div class="trend-bar-col">
+                            <div class="trend-bar-fill" style="height: 85%;"></div>
+                            <span class="month-name">May</span>
+                            <span class="month-val">34</span>
+                        </div>
+                        <div class="trend-bar-col active-month">
+                            <div class="trend-bar-fill highlight" style="height: 65%;"></div>
+                            <span class="month-name">Jun</span>
+                            <span class="month-val">26</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Chart: Severity Breakdown -->
+                <div class="white-chart-box">
+                    <div class="chart-box-header">
+                        <div>
+                            <h3 class="chart-box-title">Severity Breakdown</h3>
+                            <p class="chart-box-sub">Distribution by AI Computer Vision hazard rating</p>
+                        </div>
+                        <button class="btn-refresh-sm" id="btn-refresh-telemetry">🔄 Refresh</button>
+                    </div>
+
+                    <!-- Clean Severity Bars -->
+                    <div class="severity-bars-container">
+                        <div class="sev-row">
+                            <div class="sev-info">
+                                <span class="sev-name">High Severity Craters (Penalty +5.0)</span>
+                                <span class="sev-percent text-red">42% (8 Incidents)</span>
+                            </div>
+                            <div class="sev-track"><div class="sev-progress progress-red" style="width: 42%;"></div></div>
+                        </div>
+
+                        <div class="sev-row">
+                            <div class="sev-info">
+                                <span class="sev-name">Medium Severity Cavities (Penalty +2.5)</span>
+                                <span class="sev-percent text-orange">35% (6 Incidents)</span>
+                            </div>
+                            <div class="sev-track"><div class="sev-progress progress-orange" style="width: 35%;"></div></div>
+                        </div>
+
+                        <div class="sev-row">
+                            <div class="sev-info">
+                                <span class="sev-name">Low Severity Raveling (Penalty +0.8)</span>
+                                <span class="sev-percent text-green">23% (4 Incidents)</span>
+                            </div>
+                            <div class="sev-track"><div class="sev-progress progress-green" style="width: 23%;"></div></div>
+                        </div>
+
+                        <div class="analytics-cta-box">
+                            <span>💡 <b>Automated DAA Feedback:</b> High-severity road cracks trigger instant Dijkstra & A* edge blockage avoidance on the Live Radar.</span>
+                            <button class="btn-action-link" id="btn-jump-radar">Open Live Radar ➔</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =================================================================
+             VIEW 2: LIVE RADAR (CORE DAA DIJKSTRA & A* MAP MATCHING PPT SLIDE 8)
+             ================================================================= -->
+        <section id="view-radar" class="view-pane">
+            
+            <!-- Radar Header & City Switcher (Exact Match to Slide 8) -->
+            <div class="radar-top-controls">
+                <div class="radar-title-group">
+                    <div class="radar-location-icon">📍</div>
+                    <div>
+                        <h2 class="radar-title">Interactive Geospatial Radar</h2>
+                        <span class="radar-subtext">Centered on your area: <b id="current-area-label">Thandalam (SIMATS Sector)</b></span>
+                    </div>
+                </div>
+
+                <!-- City & Quick Preset Pills (From Slide 8) -->
+                <div class="city-pills-row">
+                    <button class="btn-locate-me" id="btn-locate-me">
+                        <span class="locate-icon">🎯</span> Locate Me
+                    </button>
+                    <button class="city-btn active" data-city="thandalam">Thandalam</button>
+                    <button class="city-btn" data-city="chennai">Chennai</button>
+                    <button class="city-btn" data-city="bangalore">Bangalore</button>
+                    <button class="city-btn" data-city="mumbai">Mumbai</button>
+                    <button class="city-btn" data-city="delhi">New Delhi</button>
+                    <button class="city-btn" data-city="sf">San Francisco</button>
+                    <button class="city-btn" data-city="london">London</button>
+                    <button class="city-btn-reset" id="btn-city-reset">Reset</button>
+                </div>
+
+                <!-- Severity & Status Filters -->
+                <div class="radar-filter-dropdowns">
+                    <select id="filter-severities" class="filter-select">
+                        <option value="all">All Severities</option>
+                        <option value="high">High Severity Only</option>
+                        <option value="medium">Medium Severity Only</option>
+                        <option value="low">Low Severity Only</option>
+                    </select>
+
+                    <select id="filter-statuses" class="filter-select">
+                        <option value="all">All Statuses</option>
+                        <option value="active">Active Disasters</option>
+                        <option value="resolved">Resolved / Safe</option>
+                    </select>
+
+                    <button class="btn-map-type" id="btn-toggle-basemap">🗺️ Street Map</button>
+                </div>
+            </div>
+
+            <!-- Radar Simulation Controls & Map Container Grid -->
+            <div class="radar-workspace-grid">
+                
+                <!-- Left Sidebar: Route & Simulation Controls -->
+                <aside class="radar-sidebar">
+                    
+                    <!-- Disaster Selection -->
+                    <div class="radar-card">
+                        <h4 class="card-mini-title">1. DISASTER SCENARIO</h4>
+                        <div class="scenario-mini-grid">
+                            <button class="btn-scenario active" data-disaster="flood">🌊 Flood</button>
+                            <button class="btn-scenario" data-disaster="fire">🔥 Fire</button>
+                            <button class="btn-scenario" data-disaster="earthquake">🏚️ Quake</button>
+                            <button class="btn-scenario" data-disaster="none">☀️ Clear</button>
+                        </div>
+                        <p class="scenario-desc-text" id="radar-scenario-desc">
+                            Severe river surge. Low-lying bridge submerged.
+                        </p>
+                    </div>
+
+                    <!-- Starting Point & Safe Shelter -->
+                    <div class="radar-card">
+                        <h4 class="card-mini-title">2. ROUTE ENDPOINTS</h4>
+                        
+                        <label class="form-mini-label">Your Starting Point:</label>
+                        <select id="select-start-node" class="styled-mini-select"></select>
+
+                        <label class="form-mini-label" style="margin-top: 6px;">Target Safe Shelter:</label>
+                        <select id="select-shelter" class="styled-mini-select"></select>
+
+                        <div class="shelter-info-pill" id="radar-shelter-info">
+                            <b id="r-shelter-name">Highland Ridge Community Center</b>
+                            <div class="shelter-tags">
+                                <span id="r-shelter-capacity">340/750 spaces</span> • <span id="r-shelter-elevation">High Ridge</span>
+                            </div>
+                        </div>
+
+                        <button class="btn-auto-shelter" id="btn-auto-shelter">
+                            🎯 Auto-Find Safest Shelter
+                        </button>
+                    </div>
+
+                    <!-- Calculate & Simulation Buttons -->
+                    <div class="radar-card action-card">
+                        <button class="btn-calc-routes" id="btn-calculate-route">
+                            🚀 Calculate Evacuation Routes
+                        </button>
+                        <div class="sim-btn-row">
+                            <button class="btn-sim-action" id="btn-start-sim">▶️ Run Vehicle Sim</button>
+                            <button class="btn-sim-action" id="btn-pause-sim">⏸️ Pause</button>
+                            <button class="btn-sim-action" id="btn-reset-view">🔍 Reset</button>
+                        </div>
+                    </div>
+
+                </aside>
+
+                <!-- Center Map Canvas -->
+                <div class="radar-map-wrapper">
+                    <div class="map-top-banner">
+                        <span>💡 Click anywhere on the map to place your starting position. Roads and shelters update dynamically.</span>
+                    </div>
+
+                    <!-- Canvas Map -->
+                    <div id="map-container" class="map-canvas-container"></div>
+
+                    <!-- Legend Overlay (Exact Match to Slide 8) -->
+                    <div class="geospatial-legend">
+                        <div class="legend-header">GEOSPATIAL RADAR LEGEND</div>
+                        <div class="legend-row"><span class="legend-dot dot-blue"></span> Your Current Location</div>
+                        <div class="legend-row"><span class="legend-dot dot-green"></span> Emergency Shelter</div>
+                        <div class="legend-row"><span class="legend-dot dot-red"></span> High Severity Crater (Avoid)</div>
+                        <div class="legend-row"><span class="legend-dot dot-orange"></span> Medium Severity Cavity</div>
+                        <div class="legend-row"><span class="legend-bar bar-green"></span> <b>Recommended Safe Route</b></div>
+                        <div class="legend-row"><span class="legend-bar bar-blue"></span> A* Search Route (Fast)</div>
+                        <div class="legend-row"><span class="legend-bar bar-red"></span> Shortest Route (Dijkstra)</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 3 Route Comparison Cards -->
+            <div class="route-cards-container">
+                <div class="route-compare-header">
+                    <h3>Multi-Algorithm Route Comparison</h3>
+                    <p>Comparing pure distance vs heuristic search vs risk-aware penalty pathfinding.</p>
+                </div>
+
+                <div class="route-cards-3col">
+                    
+                    <!-- Card 1: Safe Route -->
+                    <div class="route-detail-card card-safe-border active" id="card-route-safest" data-route-key="safest">
+                        <div class="card-badge-pill pill-green">RECOMMENDED SAFE</div>
+                        <h4>1. Risk-Aware Evacuation Route</h4>
+                        <div class="route-metrics-line">
+                            <span>Distance: <b id="safest-dist">--</b> km</span>
+                            <span>Time: <b id="safest-time">--</b> min</span>
+                            <span>Risk: <b id="safest-risk-score" class="text-green">0/100</b></span>
+                        </div>
+                        <div class="breadcrumbs-box" id="safest-path-breadcrumbs">Calculating...</div>
+                        <p class="route-desc" id="safest-desc">Bypasses hazard areas along open elevated highways.</p>
+                        <button class="btn-highlight-route" id="btn-select-safest">Highlight on Radar</button>
+                    </div>
+
+                    <!-- Card 2: A* Route -->
+                    <div class="route-detail-card card-blue-border" id="card-route-optimized" data-route-key="optimized">
+                        <div class="card-badge-pill pill-blue">A* SEARCH (HEURISTIC)</div>
+                        <h4>2. A* Heuristic Route</h4>
+                        <div class="route-metrics-line">
+                            <span>Distance: <b id="opt-dist">--</b> km</span>
+                            <span>Time: <b id="opt-time">--</b> min</span>
+                            <span>Risk: <b id="opt-risk-score">--</b></span>
+                        </div>
+                        <div class="breadcrumbs-box" id="opt-path-breadcrumbs">Calculating...</div>
+                        <p class="route-desc" id="opt-desc">Haversine straight-line guided search exploring fewer intersections.</p>
+                        <button class="btn-highlight-route" id="btn-select-optimized">Highlight on Radar</button>
+                    </div>
+
+                    <!-- Card 3: Dijkstra Route -->
+                    <div class="route-detail-card card-red-border" id="card-route-shortest" data-route-key="shortest">
+                        <div class="card-badge-pill pill-red">SHORTEST (DIJKSTRA)</div>
+                        <h4>3. Shortest Distance Route</h4>
+                        <div class="route-metrics-line">
+                            <span>Distance: <b id="short-dist">--</b> km</span>
+                            <span>Time: <b id="short-time">--</b> min</span>
+                            <span>Risk: <b id="short-risk-score" class="text-red">--</b></span>
+                        </div>
+                        <div class="breadcrumbs-box" id="short-path-breadcrumbs">Calculating...</div>
+                        <p class="route-desc" id="short-desc">Pure physical distance. May cut through submerged bridge.</p>
+                        <button class="btn-highlight-route" id="btn-select-shortest">Highlight on Radar</button>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =================================================================
+             VIEW 3: AI STUDIO (YOLOV8 INFERENCE MATCHING PPT SLIDE 7)
+             ================================================================= -->
+        <section id="view-studio" class="view-pane">
+            
+            <div class="studio-top-bar">
+                <div>
+                    <div class="section-pre-title">🖧 AI VISION WORKBENCH • YOLOV8 NEURAL INFERENCE</div>
+                    <h1 class="section-main-heading">AI Detection Studio</h1>
+                    <p class="section-sub-heading">Perform real-time computer vision inference on asphalt surfaces, compute damage severity metrics, and extract high-precision bounding regions.</p>
+                </div>
+                <div class="stream-type-toggles">
+                    <button class="btn-stream active">🖼️ Road Image</button>
+                    <button class="btn-stream">📹 Video Stream</button>
+                    <button class="btn-stream">📷 Live Scanner</button>
+                </div>
+            </div>
+
+            <!-- Quick Evaluation Samples (Exact Match to Slide 7) -->
+            <div class="ai-samples-strip">
+                <div class="samples-title-text">QUICK EVALUATION SAMPLES (CLICK TO RUN INSTANTLY):</div>
+                <div class="samples-cards-row">
+                    
+                    <div class="sample-box active" data-sample="severe-crack">
+                        <div class="sample-pill pill-red">● ⚠️ HIGH SEVERITY</div>
+                        <h5>Severe Highway Cr...</h5>
+                        <p>Deep impact depression with edge fracturing</p>
+                    </div>
+
+                    <div class="sample-box" data-sample="water-pothole">
+                        <div class="sample-pill pill-red">● ⚠️ HIGH SEVERITY</div>
+                        <h5>Monsoon Water Pot...</h5>
+                        <p>Road subsidence near bridge flyover</p>
+                    </div>
+
+                    <div class="sample-box" data-sample="asphalt-fatigue">
+                        <div class="sample-pill pill-orange">● ⚠️ MEDIUM SEVERITY</div>
+                        <h5>Medium Asphalt Fa...</h5>
+                        <p>Transverse cracking & aggregate dispersion</p>
+                    </div>
+
+                    <div class="sample-box" data-sample="surface-raveling">
+                        <div class="sample-pill pill-green">● ✓ LOW SEVERITY</div>
+                        <h5>Minor Surface Ravel...</h5>
+                        <p>Surface aggregate loss without deep cavity</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Inspection Viewport & Telemetry Grid -->
+            <div class="ai-inspection-grid">
+                
+                <!-- Left: Drag and drop / Canvas -->
+                <div class="dropzone-panel">
+                    <div class="dropzone-box" id="dropzone-box">
+                        <canvas id="ai-vision-canvas" width="600" height="300"></canvas>
+                        <div class="bounding-box-overlay" id="detection-box">
+                            <span class="box-label-tag" id="box-tag">Road Crack: 94.8%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="dropzone-footer">
+                        <span>Drag and drop road image here (Supports JPG, PNG up to 15MB • GPS auto-detected)</span>
+                        <button class="btn-browse-files">Browse Local Files</button>
+                        <button class="btn-action-primary" id="btn-apply-to-route">🛡️ Apply Detected Hazard to Live Radar</button>
+                    </div>
+                </div>
+
+                <!-- Right: Detection Telemetry -->
+                <div class="telemetry-panel">
+                    <div class="telemetry-header">
+                        <span class="pulse-icon">⚡</span>
+                        <h3>Detection Telemetry</h3>
+                    </div>
+
+                    <div class="telemetry-list">
+                        <div class="telemetry-row">
+                            <span class="tel-lbl">Defect Class:</span>
+                            <span class="tel-val" id="t-defect">Transverse Structural Fracture</span>
+                        </div>
+                        <div class="telemetry-row">
+                            <span class="tel-lbl">Model Confidence:</span>
+                            <span class="tel-val text-green" id="t-conf">94.8%</span>
+                        </div>
+                        <div class="telemetry-row">
+                            <span class="tel-lbl">Severity Rating:</span>
+                            <span class="tel-val text-red" id="t-severity">HIGH (Cost Multiplier: +5.0)</span>
+                        </div>
+                        <div class="telemetry-row">
+                            <span class="tel-lbl">Bounding Region:</span>
+                            <span class="tel-val font-mono" id="t-bbox">[x: 180, y: 110, w: 260, h: 140]</span>
+                        </div>
+                        <div class="telemetry-row">
+                            <span class="tel-lbl">Associated Corridor:</span>
+                            <span class="tel-val text-blue" id="t-road">Main River Bridge (E6)</span>
+                        </div>
+                        <div class="telemetry-row">
+                            <span class="tel-lbl">Recommended Action:</span>
+                            <span class="tel-val text-orange" id="t-action">Close corridor and trigger route detour</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =================================================================
+             VIEW 4: HOME & PROBLEM STATEMENT (MATCHING PPT SLIDES 2, 3, 4, 6)
+             ================================================================= -->
+        <section id="view-home" class="view-pane">
+            
+            <div class="home-hero-card">
+                <div class="hero-content">
+                    <span class="hero-badge">CSA0624 – DESIGN AND ANALYSIS OF ALGORITHMS</span>
+                    <h1 class="hero-title">Smart Disaster Evacuation Route Planner</h1>
+                    <p class="hero-desc">
+                        A smart system for finding safe evacuation routes during disasters. Uses graph theory, Dijkstra's algorithm, A* search, and real-time risk scoring to identify dangerous areas and guide people to emergency shelters.
+                    </p>
+                    <div class="hero-actions">
+                        <button class="btn-primary-lg" id="btn-hero-launch-radar">🚀 Launch Geospatial Radar</button>
+                        <button class="btn-outline-lg" id="btn-hero-view-ai">🔬 Explore AI Detection Studio</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Problem Statement & Objective (From Slide 3) -->
+            <div class="home-cards-2col">
+                <div class="white-info-card">
+                    <div class="info-card-header">
+                        <span class="icon-bubble red-bubble">⚠️</span>
+                        <h3>Problem Statement</h3>
+                    </div>
+                    <p>
+                        During disasters, people may not know which evacuation route is safe and accessible, causing severe delays, traffic gridlock, and increasing mortality risks. Standard GPS navigation blindly recommends roads through flooded bridges or active fires because it only considers physical distance.
+                    </p>
+                </div>
+
+                <div class="white-info-card">
+                    <div class="info-card-header">
+                        <span class="icon-bubble green-bubble">🎯</span>
+                        <h3>Project Objective</h3>
+                    </div>
+                    <p>
+                        To develop an intelligent web-based decision support system that models the city as a weighted graph, implements <b>Dijkstra's Algorithm</b> and <b>A* Search Algorithm</b> from scratch, and integrates a dynamic risk-adjusted cost function to prioritize human life safety over pure distance.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Existing System vs Proposed System (From Slide 4) -->
+            <div class="comparison-table-card">
+                <h3>Existing System vs. Proposed System (From Slide 4)</h3>
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Aspect</th>
+                            <th>Existing System</th>
+                            <th>Proposed Smart Evacuation System</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Routing Metric</td>
+                            <td>Pure shortest distance (blind to active hazards)</td>
+                            <td>Risk-Aware Scoring: Cost = Distance × (1 + Hazard Penalty)</td>
+                        </tr>
+                        <tr>
+                            <td>Hazard Awareness</td>
+                            <td>Manual instructions and static radio advisories</td>
+                            <td>Dynamic graph relaxation avoiding blocked bridges & fire zones</td>
+                        </tr>
+                        <tr>
+                            <td>Search Algorithm</td>
+                            <td>Standard radial shortest path</td>
+                            <td>A* Search with Great-Circle Haversine Heuristic ($f = g + h$)</td>
+                        </tr>
+                        <tr>
+                            <td>Shelter Allocation</td>
+                            <td>Uncoordinated self-selection causing congestion</td>
+                            <td>Capacity-aware auto-selection of nearest safe haven</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- =================================================================
+             VIEW 5: REPORT HAZARD (MATCHING PPT SLIDE 6 ARCHITECTURE)
+             ================================================================= -->
+        <section id="view-report" class="view-pane">
+            <div class="report-container">
+                <div class="report-header">
+                    <span class="section-pre-title">➕ CROWDSOURCE & SENSOR INGESTION</span>
+                    <h2 class="section-main-heading">Report Road Hazard or Blockage</h2>
+                    <p class="section-sub-heading">Submit real-time road conditions to immediately recalculate evacuation routes for citizens.</p>
+                </div>
+
+                <form class="report-form" id="hazard-report-form">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Disaster / Hazard Type:</label>
+                            <select id="report-type" class="styled-select">
+                                <option value="flood">Flash Flood / Waterlogging</option>
+                                <option value="fire">Chemical / Structural Fire</option>
+                                <option value="earthquake">Debris / Flyover Collapse</option>
+                                <option value="pothole">Deep Asphalt Crater / Subsidence</option>
+                            </select>
+                        </div>
+                        <div class="form-col">
+                            <label>Severity Level:</label>
+                            <select id="report-severity" class="styled-select">
+                                <option value="high">High Severity (Impassable - Block Road)</option>
+                                <option value="medium">Medium Severity (Caution - Heavy Delay)</option>
+                                <option value="low">Low Severity (Slow Traffic)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>Target Road Corridor:</label>
+                            <select id="report-road" class="styled-select"></select>
+                        </div>
+                        <div class="form-col">
+                            <label>Reported By:</label>
+                            <input type="text" class="styled-input" id="report-author" value="Traffic Control Officer / Citizen" />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-col full-width">
+                            <label>Incident Description:</label>
+                            <textarea id="report-desc" class="styled-textarea" rows="3" placeholder="Describe the hazard..."></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit-report">🚀 Submit Hazard & Update Graph</button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+        <div>
+            <b>RoadIntel AI v8.4</b> | Smart Disaster Evacuation Route Planner | <strong>SIMATS ENGINEERING</strong>
+        </div>
+        <div>
+            Subject: CSA0624 – Design and Analysis of Algorithms | Guide: Dr. Gnanajeyaraman
+        </div>
+    </footer>
+
+    <!-- Scripts (100% Offline Compatible) -->
+    <script src="data.js"></script>
+    <script src="algorithm.js"></script>
+    <script src="map.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>

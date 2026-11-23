@@ -1,0 +1,336 @@
+{
+  "flood": {
+    "id": "flood",
+    "name": "Flood / Flash Flood",
+    "type": "flood",
+    "severity": "High",
+    "description": "Heavy monsoon flooding affecting river basins and coastal lowlands across India.",
+    "affected_zones": [
+      {
+        "id": "FZ1",
+        "name": "Brahmaputra Flood Basin \u2013 Assam",
+        "risk_level": "Critical",
+        "lat": 26.1445,
+        "lng": 91.7362,
+        "radius_meters": 150000,
+        "penalty_multiplier": 5.0,
+        "description": "Annual catastrophic flooding"
+      },
+      {
+        "id": "FZ2",
+        "name": "Ganga Flood Plains \u2013 Bihar",
+        "risk_level": "Critical",
+        "lat": 25.5941,
+        "lng": 85.1376,
+        "radius_meters": 120000,
+        "penalty_multiplier": 5.0,
+        "description": "Ganga river overflow zone"
+      },
+      {
+        "id": "FZ3",
+        "name": "Kolkata Coastal Lowlands",
+        "risk_level": "High",
+        "lat": 22.5726,
+        "lng": 88.3639,
+        "radius_meters": 80000,
+        "penalty_multiplier": 3.0,
+        "description": "Low-lying coastal flooding"
+      },
+      {
+        "id": "FZ4",
+        "name": "Mahanadi Delta \u2013 Odisha",
+        "risk_level": "High",
+        "lat": 20.2961,
+        "lng": 85.8245,
+        "radius_meters": 100000,
+        "penalty_multiplier": 3.0,
+        "description": "River delta inundation"
+      },
+      {
+        "id": "FZ5",
+        "name": "Mumbai Suburban Flooding",
+        "risk_level": "Medium",
+        "lat": 19.076,
+        "lng": 72.8777,
+        "radius_meters": 60000,
+        "penalty_multiplier": 1.5,
+        "description": "Urban waterlogging"
+      }
+    ],
+    "default_blocked_roads": [
+      "E43",
+      "E44",
+      "E9"
+    ]
+  },
+  "fire": {
+    "id": "fire",
+    "name": "Forest Fire / Wildfire",
+    "type": "fire",
+    "severity": "High",
+    "description": "Wildfire outbreaks in forest and dry regions of India.",
+    "affected_zones": [
+      {
+        "id": "FF1",
+        "name": "Uttarakhand Forest Fire Zone",
+        "risk_level": "Critical",
+        "lat": 30.3165,
+        "lng": 78.0322,
+        "radius_meters": 100000,
+        "penalty_multiplier": 5.0,
+        "description": "Active forest fire \u2013 highway closed"
+      },
+      {
+        "id": "FF2",
+        "name": "Rajasthan Dry Forest Zone",
+        "risk_level": "High",
+        "lat": 26.2389,
+        "lng": 73.0243,
+        "radius_meters": 80000,
+        "penalty_multiplier": 3.0,
+        "description": "Arid region wildfire"
+      },
+      {
+        "id": "FF3",
+        "name": "Western Ghats Fire Zone",
+        "risk_level": "High",
+        "lat": 12.9141,
+        "lng": 74.856,
+        "radius_meters": 70000,
+        "penalty_multiplier": 3.0,
+        "description": "Ghats forest fire \u2013 road blocked"
+      },
+      {
+        "id": "FF4",
+        "name": "Chhattisgarh Forest Fire",
+        "risk_level": "Medium",
+        "lat": 21.2514,
+        "lng": 81.6296,
+        "radius_meters": 90000,
+        "penalty_multiplier": 1.5,
+        "description": "Central forest fire zone"
+      }
+    ],
+    "default_blocked_roads": [
+      "E49",
+      "E50",
+      "E51",
+      "E22",
+      "E54"
+    ]
+  },
+  "cyclone": {
+    "id": "cyclone",
+    "name": "Cyclone / Tropical Storm",
+    "type": "cyclone",
+    "severity": "Critical",
+    "description": "Severe cyclone making landfall on eastern and western coasts of India.",
+    "affected_zones": [
+      {
+        "id": "CZ1",
+        "name": "Bay of Bengal Cyclone \u2013 Odisha Coast",
+        "risk_level": "Critical",
+        "lat": 20.2961,
+        "lng": 85.8245,
+        "radius_meters": 200000,
+        "penalty_multiplier": 5.0,
+        "description": "Category 4 cyclone landfall"
+      },
+      {
+        "id": "CZ2",
+        "name": "Andhra Pradesh Coastal Strip",
+        "risk_level": "Critical",
+        "lat": 17.6868,
+        "lng": 83.2185,
+        "radius_meters": 150000,
+        "penalty_multiplier": 5.0,
+        "description": "Storm surge and high winds"
+      },
+      {
+        "id": "CZ3",
+        "name": "West Bengal Coastal Zone",
+        "risk_level": "High",
+        "lat": 22.5726,
+        "lng": 88.3639,
+        "radius_meters": 100000,
+        "penalty_multiplier": 3.0,
+        "description": "Cyclone outer rain bands"
+      },
+      {
+        "id": "CZ4",
+        "name": "Tamil Nadu Coastal Strip",
+        "risk_level": "High",
+        "lat": 13.0827,
+        "lng": 80.2707,
+        "radius_meters": 100000,
+        "penalty_multiplier": 3.0,
+        "description": "Eastern coast storm"
+      },
+      {
+        "id": "CZ5",
+        "name": "Gujarat Arabian Sea Cyclone",
+        "risk_level": "High",
+        "lat": 23.0225,
+        "lng": 72.5714,
+        "radius_meters": 120000,
+        "penalty_multiplier": 3.0,
+        "description": "Arabian sea cyclonic system"
+      }
+    ],
+    "default_blocked_roads": [
+      "E9",
+      "E13",
+      "E41",
+      "E44",
+      "E21",
+      "E3",
+      "E14"
+    ]
+  },
+  "earthquake": {
+    "id": "earthquake",
+    "name": "Earthquake",
+    "type": "earthquake",
+    "severity": "Critical",
+    "description": "Major earthquake affecting seismic zones of India.",
+    "affected_zones": [
+      {
+        "id": "EQ1",
+        "name": "Himalayan Seismic Zone \u2013 Uttarakhand",
+        "risk_level": "Critical",
+        "lat": 30.3165,
+        "lng": 78.0322,
+        "radius_meters": 150000,
+        "penalty_multiplier": 5.0,
+        "description": "Active fault line region"
+      },
+      {
+        "id": "EQ2",
+        "name": "Delhi NCR Seismic Zone IV",
+        "risk_level": "High",
+        "lat": 28.6315,
+        "lng": 77.2167,
+        "radius_meters": 80000,
+        "penalty_multiplier": 3.0,
+        "description": "Urban seismic risk area"
+      },
+      {
+        "id": "EQ3",
+        "name": "Gujarat Seismic Zone \u2013 Kutch",
+        "risk_level": "Critical",
+        "lat": 23.0225,
+        "lng": 72.5714,
+        "radius_meters": 200000,
+        "penalty_multiplier": 5.0,
+        "description": "Bhuj earthquake zone"
+      },
+      {
+        "id": "EQ4",
+        "name": "Northeast India Fault Zone",
+        "risk_level": "High",
+        "lat": 26.1445,
+        "lng": 91.7362,
+        "radius_meters": 100000,
+        "penalty_multiplier": 3.0,
+        "description": "Active fault \u2013 NE India"
+      },
+      {
+        "id": "EQ5",
+        "name": "Himachal Pradesh Mountain Zone",
+        "risk_level": "Medium",
+        "lat": 31.1048,
+        "lng": 77.1734,
+        "radius_meters": 80000,
+        "penalty_multiplier": 1.5,
+        "description": "Mountain landslide risk"
+      }
+    ],
+    "default_blocked_roads": [
+      "E5",
+      "E49",
+      "E50",
+      "E51",
+      "E6",
+      "E21",
+      "E20"
+    ]
+  },
+  "tsunami": {
+    "id": "tsunami",
+    "name": "Tsunami",
+    "type": "tsunami",
+    "severity": "Critical",
+    "description": "Tsunami warning on Indian coastlines following an undersea earthquake.",
+    "affected_zones": [
+      {
+        "id": "TZ1",
+        "name": "Tamil Nadu East Coast Inundation",
+        "risk_level": "Critical",
+        "lat": 13.0827,
+        "lng": 80.2707,
+        "radius_meters": 80000,
+        "penalty_multiplier": 5.0,
+        "description": "0\u201310 km from coast \u2013 evacuate immediately"
+      },
+      {
+        "id": "TZ2",
+        "name": "Andhra Pradesh Coastline",
+        "risk_level": "Critical",
+        "lat": 17.6868,
+        "lng": 83.2185,
+        "radius_meters": 100000,
+        "penalty_multiplier": 5.0,
+        "description": "Coastal inundation zone"
+      },
+      {
+        "id": "TZ3",
+        "name": "Odisha Coast \u2013 Puri Area",
+        "risk_level": "Critical",
+        "lat": 20.2961,
+        "lng": 85.8245,
+        "radius_meters": 80000,
+        "penalty_multiplier": 5.0,
+        "description": "Severe wave impact expected"
+      },
+      {
+        "id": "TZ4",
+        "name": "Kerala Coastline",
+        "risk_level": "High",
+        "lat": 9.9312,
+        "lng": 76.2673,
+        "radius_meters": 70000,
+        "penalty_multiplier": 3.0,
+        "description": "Low-level coastal flooding"
+      },
+      {
+        "id": "TZ5",
+        "name": "Andaman Islands",
+        "risk_level": "Critical",
+        "lat": 11.6234,
+        "lng": 92.7265,
+        "radius_meters": 50000,
+        "penalty_multiplier": 5.0,
+        "description": "Island evacuation zone"
+      }
+    ],
+    "default_blocked_roads": [
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E39",
+      "E40",
+      "E41",
+      "E53"
+    ]
+  },
+  "none": {
+    "id": "none",
+    "name": "No Disaster",
+    "type": "none",
+    "severity": "None",
+    "description": "Normal conditions \u2013 no active disaster.",
+    "affected_zones": [],
+    "default_blocked_roads": []
+  }
+}
