@@ -293,16 +293,33 @@ def api_evacuation_status():
     return jsonify({"status": status, "message": "Status updated to: " + status})
 
 
+def get_local_ip():
+    """Return this laptop's local Wi-Fi/LAN IP address."""
+    import socket
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("8.8.8.8", 80))
+        return s.getsockname()[0]
+    except Exception:
+        try:
+            return socket.gethostbyname(socket.gethostname())
+        except Exception:
+            return "YOUR-LAPTOP-IP"
+    finally:
+        s.close()
+
+
 # ---------------------------------------------------------------------------
 # Run
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
+    local_ip = get_local_ip()
     print("=" * 55)
     print("  Smart Disaster Evacuation Route Planner")
-    print("  Subject: CSA0624 - Design & Analysis of Algorithms")
-    print("  Institution: SIMATS Engineering")
     print("=" * 55)
-    print("  Open in browser: http://127.0.0.1:5000")
+    print("  This laptop   : http://127.0.0.1:5000")
+    print(f"  Other laptops : http://{local_ip}:5000")
+    print("  (Both laptops must be on the same Wi-Fi / hotspot)")
     print("  Press CTRL+C to stop the server")
     print("=" * 55)
-    app.run(debug=True, host="127.0.0.1", port=5000)
+    app.run(debug=True, host="0.0.0.0", port=5000)
